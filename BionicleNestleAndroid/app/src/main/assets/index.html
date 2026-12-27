@@ -21,9 +21,15 @@ if(P.y>560){snd('falldie');if(--lives<1){lives=3;score=0;lv-=lv%3;load()}else sp
 const end=goal?goal.x:D.l[lv][0].length*16-40;
 if(P.x>=end){snd('intro');const n=(lv%3+1)%3,q=Math.floor(lv/3);localStorage['p'+q]=n;if(n){lv++;load();menu=true}else sel=true}}
 const card=i=>[40+(i%3)*200,80+Math.floor(i/3)*190];
-function pick(x,y){for(let i=0;i<6;i++){const [a,b]=card(i);if(x>=a&&x<a+160&&y>=b&&y<b+170){lv=i*3+ +(localStorage['p'+i]||0);lives=3;score=0;load();sel=false;menu=true}}}
+const gal=document.createElement('div');gal.style.cssText='display:none;position:fixed;inset:0;background:#111;overflow:auto;text-align:center';document.body.appendChild(gal);
+const vids=[['toa','Los Toa'],['mascaras','Máscaras'],['herramientas','Herramientas'],['templo','Templo'],['piedras','Piedras']];
+['Onewa','Nuju','Vakama','Nokama','Whenua','Matau'].forEach((n,i)=>vids.push(['turaga'+(i+1),'Turaga '+n]));
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='margin:8px;padding:14px 22px;font-size:18px';b.onclick=f;gal.appendChild(b)};
+const v=document.createElement('video');v.controls=true;v.style.cssText='display:none;width:100%;height:65vh';
+function menuVids(){gal.innerHTML='';gal.appendChild(v);btn('✖ Volver',()=>{v.pause();v.style.display='none';gal.style.display='none'});vids.forEach(([f,t])=>btn(t,()=>{v.src='mov/'+f+'.mp4';v.style.display='block';gal.scrollTop=0;v.play()}));gal.style.display='block'}
+function pick(x,y){if(x>470&&y<60){menuVids();return}for(let i=0;i<6;i++){const [a,b]=card(i);if(x>=a&&x<a+160&&y>=b&&y<b+170){lv=i*3+ +(localStorage['p'+i]||0);lives=3;score=0;load();sel=false;menu=true}}}
 function render(){c.clearRect(0,0,640,480);
-if(sel){c.fillStyle='#fff';c.font='28px sans-serif';c.fillText('Elige tu Toa',240,45);
+if(sel){c.fillStyle='#fff';c.font='28px sans-serif';c.fillText('Elige tu Toa',240,45);c.font='20px sans-serif';c.fillText('🎬 Cinemáticas',480,40);
 D.h.forEach((n,i)=>{const [x,y]=card(i);c.fillStyle='#333';c.fillRect(x,y,160,170);draw(n+'/idle_r',x+30,y+25);c.fillStyle='#fff';c.font='20px sans-serif';c.fillText(n.toUpperCase(),x+35,y+155);c.fillText('Nivel '+(+(localStorage['p'+i]||0)+1)+'/3',x+40,y+22)});return}
 if(menu){draw('start'+(Math.floor(lv/3)+1),0,0);c.fillStyle='#fff';c.font='20px sans-serif';c.fillText('Nivel '+(lv%3+1)+' - toca para jugar',210,465);return}
 cam=Math.max(0,Math.min(P.x-260,D.l[lv][0].length*16-640));
@@ -36,7 +42,7 @@ const s=P.turn&&P.g?f('turn',P.d=='l'?3-Math.floor((P.turn-1)/4):1+Math.floor((P
 const feet=(D.b['gfx/game/'+h+'/idle_r']||[0,100])[1];draw(h+'/'+s,P.x-cam-50,P.y-feet);
 for(let i=0;i<lives;i++)draw('life',10+i*30,8);c.fillStyle='#fff';c.font='22px sans-serif';c.fillText(score,540,30);
 c.fillText('☰',310,30);c.globalAlpha=.35;c.font='44px sans-serif';c.fillText('◀',30,450);c.fillText('▶',150,450);c.fillText('▲',570,450);c.globalAlpha=1}
-function touch(e){e.preventDefault();
+function touch(e){if(gal.style.display=='block')return;e.preventDefault();
 const k=Math.min(innerWidth/640,innerHeight/480),q0=e.changedTouches[0],X=(q0.clientX-(innerWidth-640*k)/2)/k,Y=(q0.clientY-(innerHeight-480*k)/2)/k;
 if(e.type=='touchstart'){if(sel){pick(X,Y);return}if(!menu&&Y<60&&X>270&&X<370){sel=true;K.l=K.r=K.j=0;return}}
 if(sel)return;if(menu){if(e.type=='touchstart'){menu=false;snd('intro')}return}
